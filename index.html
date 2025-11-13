@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autojacht</title>
+    <style>
+        /* Algemene stijl */
+        html,
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+            color: #333;
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: white;
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            color: #1e88e5;
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        header button {
+            padding: 10px 15px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #1e88e5;
+            color: white;
+            transition: background 0.3s;
+        }
+
+        header button:hover {
+            background-color: #1565c0;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Kenteken invoer */
+        .spot-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .kenteken-wrapper {
+            display: inline-flex;
+            align-items: stretch;
+            background-color: #ffcc00;
+            border: 2px solid #000;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .kenteken-nl {
+            background-color: #003399;
+            color: white;
+            font-weight: bold;
+            padding: 6px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kenteken-nl::before {
+            content: "🇪🇺";
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .kenteken-nl span {
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .kenteken-input {
+            background-color: transparent;
+            border: none;
+            color: #000;
+            font-weight: bold;
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0 20px;
+            text-align: center;
+            width: 160px;
+            outline: none;
+        }
+
+        .spot-form button {
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            padding: 12px 15px;
+            font-size: 16px;
+            border-radius: 6px;
+        }
+
+        .spot-form button:hover {
+            background-color: #1565c0;
+        }
+
+        #current-spot {
+            padding: 15px 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #1e88e5;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Filtersectie */
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .filter-section input,
+        .filter-section select,
+        .filter-section button {
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .filter-section button {
+            flex: 0 0 auto;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .filter-section button:hover {
+            background-color: #1565c0;
+        }
+
+        /* Lijst met gespotte auto's */
+        #spotted-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .car-card {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s, border 0.2s, background-color 0.3s, color 0.3s;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .car-card.performance {
+            border: 2px solid #e53935;
+        }
+
+        .car-card h3 {
+            margin: 0 0 10px 0;
+            color: #1e88e5;
+            font-size: 1.2rem;
+        }
+
+        .car-card p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .car-card button {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .car-card button:first-of-type {
+            background-color: #43a047;
+            color: white;
+        }
+
+        .car-card button:first-of-type:hover {
+            background-color: #2e7d32;
+        }
+
+        .car-card button:last-of-type {
+            background-color: #e53935;
+            color: white;
+        }
+
+        .car-card button:last-of-type:hover {
+            background-color: #b71c1c;
+        }
+
+        .performance-badge {
+            background-color: #e53935;
+            color: white;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 6px;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 14px;
+            z-index: 1;
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 25px 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: slideIn 0.3s;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: #1e88e5;
+        }
+
+        /* Mobiele weergave */
+        @media (max-width: 768px) {
+
+            header h1 {
+                font-size: 1.8rem;
+                padding: 10px;
+                text-align: center;
+            }
+
+            .kenteken-input {
+                width: 120px;
+                font-size: 18px;
+                padding: 6px 10px;
+            }
+
+            .spot-form button {
+                width: 100%;
+                max-width: 200px;
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .filter-section input,
+            .filter-section select,
+            .filter-section button {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+                min-width: 0;
+            }
+
+            .car-card {
+                padding: 15px;
+                font-size: 14px;
+            }
+
+            .car-card h3 {
+                font-size: 1rem;
+            }
+
+            #spotted-list {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            main {
+                padding: 10px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        /* Dark mode */
+        body.dark-mode {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode header {
+            background-color: #1e1e1e;
+        }
+
+        body.dark-mode header h1 {
+            color: #90caf9;
+        }
+
+        body.dark-mode .kenteken-wrapper {
+            border-color: #888;
+        }
+
+        body.dark-mode .kenteken-nl {
+            background-color: #0d47a1;
+        }
+
+        body.dark-mode .spot-form button,
+        body.dark-mode .filter-section button {
+            background-color: #90caf9;
+            color: #000;
+        }
+
+        body.dark-mode .spot-form button:hover,
+        body.dark-mode .filter-section button:hover {
+            background-color: #42a5f5;
+            color: #fff;
+        }
+
+        body.dark-mode #current-spot,
+        body.dark-mode .car-card,
+        body.dark-mode .modal-content {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .performance-badge {
+            background-color: #ef5350;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Autojacht</h1>
+        <button id="theme-toggle">Dark Mode</button>
+    </header>
+    <main>
+        <!-- Spot auto -->
+        <div class="spot-form">
+            <div class="kenteken-wrapper">
+                <div class="kenteken-nl"><span>NL</span></div>
+                <input type="text" id="kenteken" class="kenteken-input" placeholder="KENTEKEN" maxlength="8"
+                    oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+            </div>
+            <button onclick="spotAuto()">Spot Auto</button>
+        </div>
+        <div id="current-spot"></div>
+
+        <!-- Zoek & filter -->
+        <div class="filter-section">
+            <input type="text" id="search" placeholder="Zoek op merk, model of kenteken">
+            <select id="filter-merk">
+                <option value="">Alle merken</option>
+            </select>
+            <select id="filter-bouwjaar">
+                <option value="">Bouwjaar</option>
+                <option value="nieuw">Nieuw eerst</option>
+                <option value="oud">Oud eerst</option>
+            </select>
+            <select id="filter-datum">
+                <option value="">Datum gespot</option>
+                <option value="nieuwste">Nieuwste eerst</option>
+                <option value="oudste">Oudste eerst</option>
+            </select>
+            <button onclick="applyFilters()">Filter</button>
+            <button onclick="resetFilters()" style="background-color: #e53935;">Reset</button>
+        </div>
+
+        <div id="spotted-list"></div>
+
+        <!-- Modal -->
+        <div id="auto-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <div id="modal-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let spottedAutos = [];
+
+        // Thema opslaan in sessionStorage
+        const themeToggle = document.getElementById("theme-toggle");
+        const currentTheme = sessionStorage.getItem("theme");
+        if (currentTheme === "dark") {
+            document.body.classList.add("dark-mode");
+            themeToggle.innerText = "Light Mode";
+        }
+
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            if (document.body.classList.contains("dark-mode")) {
+                sessionStorage.setItem("theme", "dark");
+                themeToggle.innerText = "Light Mode";
+            } else {
+                sessionStorage.setItem("theme", "light");
+                themeToggle.innerText = "Dark Mode";
+            }
+        });
+
+        window.onload = function () {
+            const savedAutos = localStorage.getItem("spottedAutos");
+            if (savedAutos) {
+                spottedAutos = JSON.parse(savedAutos);
+                populateMerkFilter();
+                updateSpottedList();
+            }
+        };
+
+        async function spotAuto() {
+            const kentekenInput = document.getElementById("kenteken");
+            let kenteken = kentekenInput.value.toUpperCase().replace(/[-\s]/g, '');
+            const output = document.getElementById("current-spot");
+            output.innerHTML = "Zoeken...";
+            if (!/^[A-Z0-9]{6,8}$/.test(kenteken)) {
+                output.innerHTML = "Voer een geldig Nederlands kenteken in (bijv. AB12CD of AB123C).";
+                return;
+            }
+            if (spottedAutos.some(car => car.kenteken === kenteken)) {
+                output.innerHTML = `Kenteken ${kenteken} is al toegevoegd.`;
+                return;
+            }
+            try {
+                const voertuigEndpoint = `https://opendata.rdw.nl/resource/m9d7-ebf2.json?kenteken=${kenteken}`;
+                const voertuigData = await fetch(voertuigEndpoint).then(res => res.json());
+                if (voertuigData.length === 0) {
+                    output.innerHTML = `Geen voertuiggegevens gevonden voor kenteken ${kenteken}.`;
+                    return;
+                }
+                const auto = voertuigData[0];
+                const datumNu = new Date().toLocaleString("nl-NL");
+                const autoInfo = {
+                    kenteken: auto.kenteken,
+                    merk: auto.merk || "Onbekend",
+                    model: auto.handelsbenaming || "Onbekend",
+                    kleur: auto.eerste_kleur || "Onbekend",
+                    bouwjaar: auto.datum_eerste_toelating?.slice(0, 4) || "Onbekend",
+                    gewicht: auto.massa_ledig_voertuig || "Onbekend",
+                    voertuigsoort: auto.voertuigsoort || "Onbekend",
+                    aantal_zitplaatsen: auto.aantal_zitplaatsen || "Onbekend",
+                    aantal_wielen: auto.aantal_wielen || "Onbekend",
+                    gespot_op: datumNu
+                };
+                output.innerHTML = `Gespot: ${autoInfo.merk} ${autoInfo.model} (${autoInfo.bouwjaar})`;
+                spottedAutos.push(autoInfo);
+                localStorage.setItem("spottedAutos", JSON.stringify(spottedAutos));
+                populateMerkFilter();
+                updateSpottedList();
+                kentekenInput.value = "";
+            } catch (err) {
+                console.error(err);
+                output.innerHTML = "Fout bij ophalen van gegevens.";
+            }
+        }
+
+        function populateMerkFilter() {
+            const merkSelect = document.getElementById("filter-merk");
+            const merken = [...new Set(spottedAutos.map(car => car.merk))];
+            merkSelect.innerHTML = '<option value="">Alle merken</option>';
+            merken.forEach(merk => {
+                merkSelect.innerHTML += `<option value="${merk}">${merk}</option>`;
+            });
+        }
+
+        function updateSpottedList(filtered = spottedAutos) {
+            const listContainer = document.getElementById("spotted-list");
+            listContainer.innerHTML = "";
+            filtered.forEach((car, index) => {
+                const card = document.createElement("div");
+                card.className = "car-card";
+                let performanceLabel = "";
+                if (car.model.toUpperCase().includes("RS")) performanceLabel = "RS";
+                else if (car.model.toUpperCase().includes("GT")) performanceLabel = "GT";
+                if (performanceLabel) card.innerHTML += `<div class="performance-badge">${performanceLabel}</div>`;
+                card.innerHTML += `<h3>${car.merk} ${car.model}</h3>
+                    <p>Kenteken: ${car.kenteken}</p>
+                    <p>Kleur: ${car.kleur}</p>
+                    <p>Bouwjaar: ${car.bouwjaar}</p>
+                    <p>Gespot op: ${car.gespot_op}</p>
+                    <button onclick="showDetails(${index})">Details</button>
+                    <button onclick="removeCar(${index})">Verwijder</button>`;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function showDetails(index) {
+            const modal = document.getElementById("auto-modal");
+            const content = document.getElementById("modal-content");
+            const car = spottedAutos[index];
+            content.innerHTML = `<h2>${car.merk} ${car.model}</h2>
+                <p>Kenteken: ${car.kenteken}</p>
+                <p>Kleur: ${car.kleur}</p>
+                <p>Bouwjaar: ${car.bouwjaar}</p>
+                <p>Gewicht: ${car.gewicht} kg</p>
+                <p>Voertuigsoort: ${car.voertuigsoort}</p>
+                <p>Zitplaatsen: ${car.aantal_zitplaatsen}</p>
+                <p>Wielen: ${car.aantal_wielen}</p>
+                <p>Gespot op: ${car.gespot_op}</p>`;
+            modal.style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("auto-modal").style.display = "none";
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById("auto-modal");
+            if (event.target == modal) modal.style.display = "none";
+        }
+
+        function removeCar(index) {
+            if (confirm(`Weet je zeker dat je ${spottedAutos[index].merk} ${spottedAutos[index].model} wilt verwijderen?`)) {
+                spottedAutos.splice(index, 1);
+                localStorage.setItem("spottedAutos", JSON.stringify(spottedAutos));
+                populateMerkFilter();
+                updateSpottedList();
+            }
+        }
+
+        function applyFilters() {
+            const zoek = document.getElementById("search").value.toLowerCase();
+            const merk = document.getElementById("filter-merk").value;
+            const bouwjaar = document.getElementById("filter-bouwjaar").value;
+            const datum = document.getElementById("filter-datum").value;
+            let filtered = spottedAutos.filter(car =>
+                car.merk.toLowerCase().includes(zoek) ||
+                car.model.toLowerCase().includes(zoek) ||
+                car.kenteken.toLowerCase().includes(zoek)
+            );
+            if (merk) filtered = filtered.filter(car => car.merk === merk);
+            if (bouwjaar) filtered = filtered.sort((a, b) => bouwjaar === "nieuw" ? b.bouwjaar - a.bouwjaar : a.bouwjaar - b.bouwjaar);
+            if (datum) filtered = filtered.sort((a, b) => datum === "nieuwste" ? new Date(b.gespot_op) - new Date(a.gespot_op) : new Date(a.gespot_op) - new Date(b.gespot_op));
+            updateSpottedList(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById("search").value = "";
+            document.getElementById("filter-merk").value = "";
+            document.getElementById("filter-bouwjaar").value = "";
+            document.getElementById("filter-datum").value = "";
+            updateSpottedList();
+        }
+    </script>
+</body>
+
+</html>
